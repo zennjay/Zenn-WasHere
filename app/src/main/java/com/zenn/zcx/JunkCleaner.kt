@@ -14,7 +14,7 @@ object JunkCleaner {
     private val junkExt = setOf("tmp", "temp", "log", "dmp", "chk")
 
     fun hasAccess(ctx: Context): Boolean =
-        if (Build.SDK_INT >= 30) {
+        if (Build.VERSION.SDK_INT >= 30) {
             Environment.isExternalStorageManager()
         } else {
             ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
