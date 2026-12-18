@@ -24,7 +24,20 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          python3 - <<'PY2'
+          lines = open('build.log', errors='replace').read().splitlines()
+          pick = [l for l in lines if l.startswith(('e: ', 'FAILURE', '* What went wrong', '> ')) or 'error:' in l.lower()][:40]
+          msg = '\n'.join(pick + ['--- tail ---'] + lines[-25:])
+          esc = msg.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error title=gradle::' + esc)
+          PY2
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk zcx-debug.apk
